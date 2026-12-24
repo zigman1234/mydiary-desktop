@@ -121,11 +121,12 @@ export/
 exports/
 userData/
 
-# AI 에이전트 로컬 설정 (IDE Local Configs)
-.claude/
-.gemini/
-.agents/
-
 # 프로젝트 감사 보고서 (Local Audit Report)
 PROJECT_AUDIT_REPORT.md
 
+# 에이전트 로컬 작업 계획 (Local Agent Plans)
+plan/
+
+# Tauri Rust 빌드 산출물
+src-tauri/target/
+src-tauri/gen/

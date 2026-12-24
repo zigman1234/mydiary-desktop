@@ -1,0 +1,54 @@
+{
+  "saveFileResult": {
+    "success": true,
+    "filePath": "C:\\Users\\Teacher\\Documents\\mydiary_backup.json",
+    "canceled": false
+  },
+  "googleAuthResult": {
+    "success": true,
+    "isMock": true,
+    "accessToken": "mock_access_token_123",
+    "refreshToken": "mock_refresh_token_123",
+    "expiresIn": 3600,
+    "user": {
+      "id": "mock_teacher_01",
+      "email": "teacher.mock@mydiary.test",
+      "name": "홍길동 선생님 (Mock)",
+      "photo": null
+    }
+  },
+  "googleRefreshResult": {
+    "success": true,
+    "isMock": false,
+    "accessToken": "refreshed_access_token",
+    "refreshToken": null,
+    "expiresIn": 3600
+  },
+  "envStatusResult": {
+    "success": true,
+    "loaded": true,
+    "hasClientId": false,
+    "hasClientSecret": false,
+    "isMock": true,
+    "isDev": true
+  },
+  "driveDownloadResult": {
+    "success": true,
+    "fileInfo": {
+      "id": "drive_file_1",
+      "name": "mydiary_backup.json",
+      "size": "1024",
+      "modifiedTime": "2026-12-14T12:00:00.000Z"
+    },
+    "content": "{\"students\":[],\"records\":[],\"weeklyPlans\":{}}",
+    "notFound": false
+  },
+  "driveUploadResult": {
+    "success": true,
+    "fileId": "drive_file_1",
+    "name": "mydiary_backup.json"
+  },
+  "legacyElectronDataInfo": {
+    "found": false
+  }
+}

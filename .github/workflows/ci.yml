@@ -1,4 +1,4 @@
-name: CI (Build Check)
+name: CI (Quality & Packaging Check)
 
 on:
   push:
@@ -8,30 +8,165 @@ on:
     branches: [ main ]
 
 jobs:
-  build-check:
-    name: Build & Lint Check
+  # 1. 3대 코어 무결성 및 품질 감사 게이트
+  quality-gate:
+    name: Core Integrity & Code Audit
     runs-on: ubuntu-latest
 
     steps:
       - name: 저장소 체크아웃
         uses: actions/checkout@v4
 
-      - name: Node.js 설정 (v22)
+      - name: Node.js 설정 (v24)
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: 'npm'
 
       - name: 의존성 설치
         run: npm ci
 
       - name: 환경변수 파일 준비 (.env)
+        shell: bash
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: |
-          if [ -f .env.example ]; then
+          if [ -n "$GOOGLE_CLIENT_ID" ] && [ -n "$GOOGLE_CLIENT_SECRET" ]; then
+            echo "GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID" > .env
+            echo "GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET" >> .env
+            echo "✅ GitHub Secrets에서 실제 Google OAuth 키를 .env에 안전하게 주입했습니다."
+          elif [ -f .env.example ]; then
             cp .env.example .env
+            echo "⚠️ GitHub Secrets가 설정되지 않아 .env.example 템플릿으로 빌드합니다."
           else
             touch .env
           fi
 
-      - name: Vite 프로덕션 번들링 무결성 검증
+      - name: 0. TypeScript 정적 타입 검증
+        run: npm run typecheck
+
+      - name: 1. 코어 무결성 및 모바일 호환 회귀 테스트
+        run: npm test
+
+      - name: 2. Vite 프로덕션 번들링 무결성 검증
         run: npm run build
+
+      - name: 3. 10대 정기 코드 감사 및 계층 무결성 검증
+        run: npm run audit
+
+  # 2. 3대 OS 크로스플랫폼 Tauri v2 패키징 빌드 매트릭스 검증 (G3 패리티)
+  cross-platform-package-check:
+    name: Tauri Package Check (${{ matrix.os }})
+    needs: quality-gate
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-22.04]
+
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Node.js 설정 (v24)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: "[Linux] Tauri 시스템 패키지 설치"
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf build-essential libssl-dev libfuse2
+
+      - name: Rust 툴체인 설정
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cargo 캐시
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: 의존성 설치
+        run: npm ci
+
+      - name: 환경변수 파일 준비 (.env)
+        shell: bash
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          if [ -n "$GOOGLE_CLIENT_ID" ] && [ -n "$GOOGLE_CLIENT_SECRET" ]; then
+            echo "GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID" > .env
+            echo "GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET" >> .env
+            echo "✅ GitHub Secrets에서 실제 Google OAuth 키를 .env에 안전하게 주입했습니다."
+          elif [ -f .env.example ]; then
+            cp .env.example .env
+            echo "⚠️ GitHub Secrets가 설정되지 않아 .env.example 템플릿으로 빌드합니다."
+          else
+            touch .env
+          fi
+
+      - name: "[Windows] Tauri v2 패키징 검증 (.exe, .msi)"
+        if: runner.os == 'Windows'
+        run: npm run package:win
+
+      - name: "[macOS] Tauri v2 패키징 검증 (.dmg)"
+        if: runner.os == 'macOS'
+        run: |
+          node scripts/verify-package-env.cjs
+          npx tauri build
+
+      - name: "[Linux] Tauri v2 패키징 검증 (.AppImage, .deb)"
+        if: runner.os == 'Linux'
+        run: npm run package:linux
+
+  # 3. Tauri v2 Rust 백엔드 컴파일 · Clippy · 단위 테스트 검증
+  tauri-rust-check:
+    name: Tauri Rust Check (Ubuntu 22.04)
+    needs: quality-gate
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Node.js 설정 (v24)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: 의존성 설치 (Pretendard OTF 등 참조용)
+        run: npm ci
+
+      - name: Tauri Linux 시스템 패키지 설치
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf build-essential libssl-dev
+
+      - name: Rust 툴체인 및 캐시 설정
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cargo 캐시
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: 프런트엔드 빌드 (tauri-build frontendDist 준비)
+        run: npm run build
+
+      - name: Rust 포맷 · Clippy · 단위 테스트
+        working-directory: src-tauri
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test

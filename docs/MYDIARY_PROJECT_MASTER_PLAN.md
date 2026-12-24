@@ -1,10 +1,10 @@
 # 📘 MyDiary Desktop 마스터 계획서 (Rev 2.1 - Production Completeness Edition)
 
-> **문서 개정판 (Doc Revision)**: Rev 2.1 (Full Production Completeness)  
-> **현재 프로젝트 앱 버전**: v0.5.1 (기준: package.json)  
-> **수립 및 최종 보강 일자**: 2026-10-19  
+> **문서 개정판 (Doc Revision)**: Rev 2.2 (v0.9.0 Tauri v2 Runtime Edition)  
+> **현재 프로젝트 앱 버전**: v0.9.0 (기준: package.json / src-tauri/Cargo.toml)  
+> **수립 및 최종 보강 일자**: 2026-12-14  
 > **개발자**: 성백진 (`Sung Baekjin` / `sbjwin4271@gmail.com`)  
-> **적용 표준**: 범용 7대 소프트웨어 엔지니어링 원칙 + 데스크톱 실무 운영 6대 핵심 스펙
+> **적용 표준**: 범용 7대 소프트웨어 엔지니어링 원칙 + Tauri v2 데스크톱 실무 운영 핵심 스펙
 
 ---
 
@@ -12,11 +12,11 @@
 
 | 영역 | 표준 엔지니어링 원칙 | MyDiary Desktop 실무 적용 설계 | 핵심 산출물 및 관리 대상 |
 | :--- | :--- | :--- | :--- |
-| **1. 런타임 수명주기** | 문제 정의 & 단일 인스턴스 보장 | 중복 실행 방지(`requestSingleInstanceLock`), 창 크기/위치 복원 | `electron/main.js`, `window-state.json` |
-| **2. 프로세스 격리** | 신뢰 경계(Trust Boundary) 및 보안 | Preload 화이트리스트 IPC, 외부 링크 시스템 브라우저 위임 | `electron/preload.js`, CSP 메타 태그 |
+| **1. 런타임 수명주기** | 문제 정의 & 단일 인스턴스 보장 | 중복 실행 방지(`tauri-plugin-single-instance`), 창 크기/위치 복원 | `src-tauri/src/lib.rs`, `tauri-plugin-window-state` |
+| **2. 프로세스 격리** | 신뢰 경계(Trust Boundary) 및 보안 | Capabilities 최소 권한(`fs:`/`http:`/`opener:` 미노출), 외부 링크 시스템 브라우저 위임 | `src-tauri/capabilities/main.json`, `tauri.conf.json` CSP |
 | **3. 프론트엔드 모듈화** | 계층 분리 & 스키마 어댑터 | Fat 컴포넌트 해체(Custom Hooks), 모바일-데스크톱 DTO 정규화 | `src/hooks/`, `src/utils/schemaAdapter.js` |
-| **4. 데이터 영속 계층** | 스토리지 한계 & 장애 방어 | LocalStorage 5MB 극복 3단계 마이그레이션(배치 $\rightarrow$ IndexedDB), 복원 전 스냅샷 | `src/database/Database.js`, auto_backup.json |
-| **5. 성능 & 복원력** | 청킹 최적화 & 런타임 세이프가드 | `React.lazy` 번들 분할(200kB 이하), 전역 `<ErrorBoundary>` 드래프트 복원 | `App.jsx`, Dynamic `import()`, ErrorBoundary |
+| **4. 데이터 영속 계층** | 스토리지 한계 & 장애 방어 | LocalStorage 5MB 극복 3단계 마이그레이션(배치 $\rightarrow$ IndexedDB), 복원 전 스냅샷 | `src/database/Database.ts`, auto_backup.json |
+| **5. 성능 & 복원력** | 청킹 최적화 & 런타임 세이프가드 | `React.lazy` 번들 분할(200kB 이하), 전역 `<ErrorBoundary>` 드래프트 복원 | `App.tsx`, Dynamic `import()`, ErrorBoundary |
 | **6. 진단 & 로깅** | 유지보수성 & 결함 추적성 | 파일 기반 일자별 롤링 로그(`electron-log`), 설정창 로그 내보내기 | `%APPDATA%/MyDiary/logs/`, SettingsModal |
 | **7. AI 거버넌스** | 하네스 & 서킷 브레이커 | R-O-C-K 헌장, 최대 2회 루프 차단, AST/정규식 기반 코드 감사 | `.agents/AGENTS.md`, `run-code-audit.cjs` |
 | **8. Git 버전 관리** | 커밋 컨벤션 & SSOT 릴리즈 | 100% 한국어 커밋 원칙, `package.json` 단일 소스 기반 4대 동기화 | `scripts/sync-readme-version.js` |
@@ -147,7 +147,7 @@ flowchart TD
 ## 7. 엔지니어링 & AI 거버넌스 하네스 (Harness & Circuit Breaker)
 
 * **R-O-C-K 거버넌스 헌장 ([.agents/AGENTS.md](../.agents/AGENTS.md))**:
-  - 순수 JS + `@types` 유지, 개발자 정보(성백진) 고정, 100% 한국어 커밋.
+  - TypeScript (`strict`, `erasableSyntaxOnly`) 표준 유지, 개발자 정보(성백진) 고정, 100% 한국어 커밋.
 * **서킷 브레이커 (Circuit Breaker)**:
   - 동일 원인의 빌드/테스트 에러 자동 수정 시도는 **최대 2회**로 제한.
 * **정적 코드 감사 하네스 (`npm run audit`)**:
@@ -159,7 +159,7 @@ flowchart TD
 
 * **커밋 메시지 원칙**: 100% 순수 한국어로만 작성 (`<태그>: <한국어 요약>`).
 * **4대 일괄 동기화 트랜잭션**:
-  - `package.json`의 버전을 단일 소스로 `README.md`, `HelpModal.jsx`, 번들 검증을 `scripts/sync-readme-version.js`로 동시 동기화.
+  - `package.json`의 버전을 단일 소스로 `README.md`, `HelpModal.tsx`, 번들 검증을 `scripts/sync-readme-version.js`로 동시 동기화.
 
 ---
 
@@ -210,7 +210,7 @@ flowchart TD
 
 | 단축키 (Windows/Linux) | 단축키 (macOS) | 대상 기능 | 비고 |
 | :--- | :--- | :--- | :--- |
-| `Ctrl + ,` | `Cmd + ,` | 환경설정 모달 열기 | `Header.jsx` 및 전역 이벤트 연결 |
+| `Ctrl + ,` | `Cmd + ,` | 환경설정 모달 열기 | `Header.tsx` 및 전역 이벤트 연결 |
 | `F1` | `F1` | 사용 가이드 및 도움말 모달 열기 | Electron 어플리케이션 메뉴 연동 |
 | `Ctrl + S` | `Cmd + S` | 현재 작성 중인 일지 즉시 저장 | 작성 폼 포커스 시 동작 |
 | `Ctrl + P` | `Cmd + P` | 인쇄 미리보기 창 열기 | 주간시간표 / 일지 탭 |

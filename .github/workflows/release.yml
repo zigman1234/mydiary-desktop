@@ -25,39 +25,58 @@ jobs:
       - name: 저장소 체크아웃
         uses: actions/checkout@v4
 
-      - name: Node.js 설정 (v22)
+      - name: Node.js 설정 (v24)
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: 'npm'
 
       - name: 의존성 설치
         run: npm ci
 
       - name: 환경변수 파일 준비 (.env)
+        shell: bash
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          REQUIRE_REAL_ENV: 'true'
         run: |
-          if [ -f .env.example ]; then
-            cp .env.example .env
-          else
-            touch .env
+          if [ -z "$GOOGLE_CLIENT_ID" ] || [ -z "$GOOGLE_CLIENT_SECRET" ]; then
+            echo "❌ [릴리즈 차단] GitHub Repository Secrets에 Google OAuth 키가 누락되었습니다!"
+            [ -z "$GOOGLE_CLIENT_ID" ] && echo "  - 누락된 시크릿: GOOGLE_CLIENT_ID"
+            [ -z "$GOOGLE_CLIENT_SECRET" ] && echo "  - 누락된 시크릿: GOOGLE_CLIENT_SECRET"
+            echo "👉 GitHub 저장소 Settings > Secrets and variables > Actions > Repository secrets에 두 키를 모두 등록하세요."
+            exit 1
           fi
+          printf 'GOOGLE_CLIENT_ID=%s\nGOOGLE_CLIENT_SECRET=%s\n' "$GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_SECRET" > .env
+          echo "✅ GitHub Secrets에서 실제 Google OAuth 키를 .env에 안전하게 주입했습니다."
+          node scripts/verify-package-env.cjs
+
+      - name: TypeScript 정적 타입 검증
+        run: npm run typecheck
+
+      - name: 코어 무결성 및 모바일 호환 회귀 테스트
+        run: npm test
 
       - name: Vite 프로덕션 번들링 무결성 검증
         run: npm run build
 
-  # 2. [CD 단계] 3대 OS 병렬 패키징
+      - name: 정기 코드 감사 및 계층 무결성 검증
+        run: npm run audit
+
+  # 2. [CD 단계] 3대 OS Tauri v2 병렬 패키징
   build-and-package:
-    name: Package (${{ matrix.os }})
+    name: Tauri Package (${{ matrix.os }})
     needs: pre-release-check
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, macos-latest, ubuntu-22.04]
 
     env:
-      # macOS 빌드 시 불필요한 키체인 인증서 검색 경고 방지
-      CSC_IDENTITY_AUTO_DISCOVERY: false
+      REQUIRE_REAL_ENV: 'true'
+      MYDIARY_REQUIRE_REAL_ENV: '1'
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -65,54 +84,85 @@ jobs:
       - name: 저장소 체크아웃
         uses: actions/checkout@v4
 
-      - name: Node.js 설정 (v22)
+      - name: Node.js 설정 (v24)
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: 'npm'
 
-      - name: "[Linux] AppImage 의존 패키지 설치"
+      - name: "[Linux] Tauri 시스템 패키지 설치"
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libfuse2
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf build-essential libssl-dev libfuse2
+
+      - name: Rust 툴체인 설정
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: "[macOS] Universal 타겟 추가"
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Cargo 캐시
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
 
       - name: 의존성 설치
         run: npm ci
 
       - name: 환경변수 파일 준비 (.env)
         shell: bash
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
         run: |
-          if [ -f .env.example ]; then
-            cp .env.example .env
-          else
-            touch .env
+          if [ -z "$GOOGLE_CLIENT_ID" ] || [ -z "$GOOGLE_CLIENT_SECRET" ]; then
+            echo "❌ [릴리즈 차단] GitHub Repository Secrets에 Google OAuth 키가 누락되었습니다!"
+            [ -z "$GOOGLE_CLIENT_ID" ] && echo "  - 누락된 시크릿: GOOGLE_CLIENT_ID"
+            [ -z "$GOOGLE_CLIENT_SECRET" ] && echo "  - 누락된 시크릿: GOOGLE_CLIENT_SECRET"
+            echo "👉 GitHub 저장소 Settings > Secrets and variables > Actions > Repository secrets에 두 키를 모두 등록하세요."
+            exit 1
           fi
+          printf 'GOOGLE_CLIENT_ID=%s\nGOOGLE_CLIENT_SECRET=%s\n' "$GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_SECRET" > .env
+          echo "✅ GitHub Secrets에서 실제 Google OAuth 키를 .env에 안전하게 주입했습니다."
 
-      - name: "[Windows] 패키징 (.exe, portable)"
+      - name: "[Windows] Tauri v2 패키징 (.exe, .msi, portable)"
         if: runner.os == 'Windows'
-        run: npm run package:win
+        shell: bash
+        run: |
+          npm run package:win
+          mkdir -p release-out
+          cp src-tauri/target/release/bundle/nsis/*.exe release-out/
+          cp src-tauri/target/release/bundle/msi/*.msi release-out/
+          cp src-tauri/target/release/mydiary-desktop.exe release-out/MyDiary-Portable.exe
+          ls -lh release-out
 
-      - name: "[macOS] 패키징 (.dmg)"
+      - name: "[macOS] Tauri v2 Universal 패키징 (.dmg)"
         if: runner.os == 'macOS'
-        run: npm run package:mac
+        shell: bash
+        run: |
+          npm run package:mac
+          mkdir -p release-out
+          cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg release-out/
+          ls -lh release-out
 
-      - name: "[Linux] 패키징 (.AppImage, .deb)"
+      - name: "[Linux] Tauri v2 패키징 (.AppImage, .deb)"
         if: runner.os == 'Linux'
-        run: npm run package:linux
+        shell: bash
+        run: |
+          npm run package:linux
+          mkdir -p release-out
+          cp src-tauri/target/release/bundle/appimage/*.AppImage release-out/
+          cp src-tauri/target/release/bundle/deb/*.deb release-out/
+          ls -lh release-out
 
       - name: 빌드 산출물 아티팩트 임시 업로드
         uses: actions/upload-artifact@v4
         with:
           name: package-artifacts-${{ matrix.os }}
-          path: |
-            dist-electron/*.exe
-            dist-electron/*.dmg
-            dist-electron/*.AppImage
-            dist-electron/*.deb
-            dist-electron/*.zip
-            dist-electron/latest*.yml
-          if-no-files-found: warn
+          path: release-out/*
+          if-no-files-found: error
 
   # 3. [Release 단계] GitHub Releases 통합 배포 (제목, 본문 템플릿 포함)
   publish-release:
@@ -134,12 +184,16 @@ jobs:
           path: release-artifacts
           merge-multiple: true
 
+      - name: 다운로드 산출물 목록 확인
+        run: ls -lhR release-artifacts
+
       - name: 릴리즈 메타데이터(제목 및 본문) 생성
         id: release_meta
         env:
           TAG_NAME: ${{ github.ref_name }}
           INPUT_VERSION: ${{ github.event.inputs.release_version }}
         run: |
+          git fetch --tags --force
           TARGET_TAG="${TAG_NAME}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${INPUT_VERSION}" ]; then
             TARGET_TAG="${INPUT_VERSION}"
@@ -154,16 +208,18 @@ jobs:
           fi
 
           {
-            echo "## 🚀 MyDiary Desktop 릴리즈 안내"
+            echo "## 🚀 MyDiary Desktop (Tauri v2) 릴리즈 안내"
             echo ""
-            echo "교사와 학생을 위한 성장 기록 및 주간 일지 관리 데스크톱 애플리케이션입니다."
+            echo "교사와 학생을 위한 성장 기록 및 주간 일지 관리 초경량 Tauri v2 데스크톱 애플리케이션입니다."
             echo ""
             echo "### 📦 OS별 다운로드 및 설치 안내"
             echo "| 운영체제 (OS) | 설치 파일 | 설명 |"
             echo "| :--- | :--- | :--- |"
-            echo "| 🪟 **Windows** | \`MyDiary Setup *.exe\`<br>\`MyDiary *.exe\` (Portable) | Windows 10/11 설치형 프로그램 및 무설치 포터블 |"
-            echo "| 🍎 **macOS** | \`MyDiary-*.dmg\` | Intel 및 Apple Silicon (M1/M2/M3/M4) 통합 지원 |"
-            echo "| 🐧 **Linux** | \`MyDiary-*.AppImage\`<br>\`*.deb\` | Ubuntu / Debian 및 AppImage 호환 배포판 |"
+            echo "| 🪟 **Windows** | \`MyDiary_*_x64-setup.exe\` / \`*.msi\`<br>\`MyDiary-Portable.exe\` | Windows 10/11 NSIS·MSI 설치형 및 무설치 포터블 (SmartScreen 시 [추가 정보] → [실행]) |"
+            echo "| 🍎 **macOS** | \`MyDiary_*_universal.dmg\` | Intel 및 Apple Silicon (M1/M2/M3/M4) 통합 지원 |"
+            echo "| 🐧 **Linux** | \`MyDiary_*.AppImage\`<br>\`*.deb\` | Ubuntu / Debian 및 AppImage 호환 배포판 |"
+            echo ""
+            echo "> 💡 **기존 Electron(v0.8.0 이하) 사용자 데이터 이전 안내**: v0.9.0은 Tauri v2 WebView2/WebKit 기반으로 전환되어 기존 앱에서 \`JSON 백업\` 또는 \`구글 드라이브 백업\`으로 내보낸 뒤 새 앱에서 복원하는 것을 권장합니다."
             echo ""
             echo "---"
             echo ""
@@ -180,12 +236,12 @@ jobs:
           name: ${{ steps.release_meta.outputs.title }}
           body_path: release_body.md
           files: |
-            release-artifacts/*.exe
-            release-artifacts/*.dmg
-            release-artifacts/*.AppImage
-            release-artifacts/*.deb
-            release-artifacts/*.zip
-            release-artifacts/latest*.yml
+            release-artifacts/**/*.exe
+            release-artifacts/**/*.msi
+            release-artifacts/**/*.dmg
+            release-artifacts/**/*.AppImage
+            release-artifacts/**/*.deb
+          fail_on_unmatched_files: true
           draft: false
           prerelease: false
           generate_release_notes: true

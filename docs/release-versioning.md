@@ -15,18 +15,19 @@
 
 버전업 요청 시 에이전트와 기여자는 다음 4대 영역을 **누락 없이 일괄 수정 및 반영**해야 합니다:
 
-### ① `package.json` 버전 동기화
-- `"version": "x.y.z"` 항목을 지정된 새 버전으로 업데이트.
+### ① `package.json` & `src-tauri/Cargo.toml` 버전 동기화
+- `"version": "x.y.z"` 항목을 지정된 새 버전으로 업데이트하고 `npm run sync-version`으로 `src-tauri/Cargo.toml`, `Header.tsx`, `BackupSettingTab.tsx`, `GoogleDriveService.ts`까지 일괄 동기화합니다.
 
 ### ② `README.md` 문서 전면 동기화
 - 문서 상단 버전 번호 업데이트 (`# MyDiary Desktop (vx.y.z)`)
 - 해당 버전에 신규 추가되거나 개선된 핵심 기능 섹션 상세 기술
 - 변경된 기술 스택, 실행/패키징 명령어, 개발자 정보 최신화
 
-### ③ `HelpModal.jsx` 도움말 및 정보 동기화
+### ③ `HelpModal.tsx` 도움말·가이드 스냅샷 4종 동기화
 - `about` 탭의 버전 뱃지 업데이트 (`<span className="about-badge">Desktop vx.y.z</span>`)
 - 신규 기능이 추가된 화면의 경우 `screensGuideData` 가이드 설명 및 팁 항목 보강
 - 자주 묻는 질문(FAQ)에 신규 기능 관련 Q&A 최신화
+- **`npm run capture:guides` 실행**으로 `public/guide/guide_{weekly,diary,students,backup}.png` 4종 스냅샷을 최신 버전 뱃지·UI 상태로 반드시 재생성하고 시각 검수 (`README.md` 및 `HelpModal` 화면 가이드 동시 반영)
 
 ### ④ 빌드 무결성 검증 (`npm run build`)
 - 동기화 완료 후 즉시 프로덕션 빌드를 실행하여 번들링 오류 및 문법 결함이 없음을 검증.
@@ -34,9 +35,9 @@
 ---
 
 ## 3. OS별 패키징 명령어 및 서명 거버넌스 (Smart App Control 방어)
-- Windows: `npm run package:win` (.exe 설치 파일 및 포터블)
-- macOS: `npm run package:mac` (.dmg)
-- Linux: `npm run package:linux` (.AppImage / .deb)
+- Windows: `npm run package:win` (`tauri build` 기반 NSIS 설치 파일, MSI, 독립 실행 `.exe`)
+- macOS: `npm run package:mac` (`tauri build --target universal-apple-darwin` `.dmg`)
+- Linux: `npm run package:linux` (`tauri build` `.AppImage` / `.deb`)
 
 ### ⚠️ Windows 서명 및 스마트 앱 컨트롤(SAC) 방어 정책
 1. **무서명 표준 패키징 원칙**: 상용 공인 인증 기관(DigiCert, Sectigo 등)의 유료 코드 서명 인증서가 도입되기 전까지, Windows 패키징은 **반드시 자체 서명 없는 순수 무서명 표준 빌드(`npm run package:win`)를 사용**합니다.

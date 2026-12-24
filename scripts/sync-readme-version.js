@@ -4,8 +4,8 @@ const path = require('path');
 const rootDir = path.resolve(__dirname, '..');
 const packageJsonPath = path.join(rootDir, 'package.json');
 const readmePath = path.join(rootDir, 'README.md');
-const helpModalPath = path.join(rootDir, 'src', 'components', 'HelpModal.jsx');
-const headerPath = path.join(rootDir, 'src', 'components', 'Header.jsx');
+const helpModalPath = path.join(rootDir, 'src', 'components', 'HelpModal.tsx');
+const headerPath = path.join(rootDir, 'src', 'components', 'Header.tsx');
 
 if (!fs.existsSync(packageJsonPath)) {
   console.error('[sync-version] package.json을 찾을 수 없습니다.');
@@ -37,39 +37,51 @@ if (fs.existsSync(readmePath)) {
   console.log(`[sync-version] README.md 버전이 v${currentVersion}(으)로 동기화되었습니다.`);
 }
 
-// 2. src/components/HelpModal.jsx 동기화
+// 2. src/components/HelpModal.tsx 동기화
 if (fs.existsSync(helpModalPath)) {
   let modal = fs.readFileSync(helpModalPath, 'utf8');
   modal = modal.replace(/(Desktop\s+v)\d+\.\d+\.\d+/g, `$1${currentVersion}`);
   fs.writeFileSync(helpModalPath, modal, 'utf8');
-  console.log(`[sync-version] HelpModal.jsx 버전이 Desktop v${currentVersion}(으)로 동기화되었습니다.`);
+  console.log(`[sync-version] HelpModal.tsx 버전이 Desktop v${currentVersion}(으)로 동기화되었습니다.`);
 }
 
-// 3. src/components/Header.jsx 동기화
+// 3. src/components/Header.tsx 동기화
 if (fs.existsSync(headerPath)) {
   let header = fs.readFileSync(headerPath, 'utf8');
   header = header.replace(/(Desktop\s+v)\d+\.\d+\.\d+/g, `$1${currentVersion}`);
   fs.writeFileSync(headerPath, header, 'utf8');
-  console.log(`[sync-version] Header.jsx 버전이 Desktop v${currentVersion}(으)로 동기화되었습니다.`);
+  console.log(`[sync-version] Header.tsx 버전이 Desktop v${currentVersion}(으)로 동기화되었습니다.`);
 }
 
 
-// 5. src/components/BackupSettingTab.jsx 동기화
-const backupSettingTabPath = path.join(rootDir, 'src', 'components', 'BackupSettingTab.jsx');
+// 5. src/components/BackupSettingTab.tsx 동기화
+const backupSettingTabPath = path.join(rootDir, 'src', 'components', 'BackupSettingTab.tsx');
 if (fs.existsSync(backupSettingTabPath)) {
   let backupSettingTab = fs.readFileSync(backupSettingTabPath, 'utf8');
   backupSettingTab = backupSettingTab.replace(/(엔진 버전:\s*<strong>v)\d+\.\d+\.\d+/g, `$1${currentVersion}`);
   fs.writeFileSync(backupSettingTabPath, backupSettingTab, 'utf8');
-  console.log(`[sync-version] BackupSettingTab.jsx 버전이 v${currentVersion}(으)로 동기화되었습니다.`);
+  console.log(`[sync-version] BackupSettingTab.tsx 버전이 v${currentVersion}(으)로 동기화되었습니다.`);
 }
 
-// 6. src/services/GoogleDriveService.js 동기화
-const googleDriveServicePath = path.join(rootDir, 'src', 'services', 'GoogleDriveService.js');
+// 6. src/services/GoogleDriveService.ts 동기화
+const googleDriveServicePath = path.join(rootDir, 'src', 'services', 'GoogleDriveService.ts');
 if (fs.existsSync(googleDriveServicePath)) {
   let googleDriveService = fs.readFileSync(googleDriveServicePath, 'utf8');
   googleDriveService = googleDriveService.replace(/(version:\s*['"])\d+\.\d+\.\d+(['"])/g, `$1${currentVersion}$2`);
   fs.writeFileSync(googleDriveServicePath, googleDriveService, 'utf8');
-  console.log(`[sync-version] GoogleDriveService.js 버전이 v${currentVersion}(으)로 동기화되었습니다.`);
+  console.log(`[sync-version] GoogleDriveService.ts 버전이 v${currentVersion}(으)로 동기화되었습니다.`);
+}
+
+// 7. src-tauri/Cargo.toml 동기화
+const cargoTomlPath = path.join(rootDir, 'src-tauri', 'Cargo.toml');
+if (fs.existsSync(cargoTomlPath)) {
+  let cargoToml = fs.readFileSync(cargoTomlPath, 'utf8');
+  cargoToml = cargoToml.replace(
+    /(\[package\][\s\S]*?^version\s*=\s*")\d+\.\d+\.\d+(")/m,
+    `$1${currentVersion}$2`
+  );
+  fs.writeFileSync(cargoTomlPath, cargoToml, 'utf8');
+  console.log(`[sync-version] src-tauri/Cargo.toml 버전이 ${currentVersion}(으)로 동기화되었습니다.`);
 }
 
 

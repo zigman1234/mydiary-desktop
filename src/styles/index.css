@@ -3,33 +3,75 @@
 /* 1. 기본 테마 (오션 블루 - Classic Ocean Sky) */
 :root,
 [data-theme="ocean"] {
+  color-scheme: light;
   --primary: #0284c7;
   --primary-hover: #0369a1;
   --primary-light: #e0f2fe;
   --primary-dark: #075985;
-  
+
   --secondary: #0d9488;
   --secondary-light: #ccfbf1;
-  
+
   --accent-green: #10b981;
   --accent-green-light: #d1fae5;
   --accent-amber: #f59e0b;
   --accent-amber-light: #fef3c7;
   --accent-red: #ef4444;
   --accent-red-light: #fee2e2;
+  --danger: #ef4444;
+
+  --surface-on-primary: #ffffff;
+  --border-strong: #cbd5e1;
+
+  --status-success-bg: #ecfdf5;
+  --status-success-border: #a7f3d0;
+  --status-success-text: #065f46;
+
+  --status-warning-bg: #fffbeb;
+  --status-warning-border: #fde68a;
+  --status-warning-text: #b45309;
+
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #fecaca;
+  --status-danger-text: #991b1b;
+
+  --status-info-bg: #f0f9ff;
+  --status-info-border: #bae6fd;
+  --status-info-text: #0369a1;
+
+  --icon-blue-bg: #eff6ff;
+  --icon-blue-fg: #2563eb;
+  --icon-green-bg: #ecfdf5;
+  --icon-green-fg: #059669;
+  --icon-orange-bg: #fff7ed;
+  --icon-orange-fg: #ea580c;
+  --icon-purple-bg: #f5f3ff;
+  --icon-purple-fg: #7c3aed;
+
+  --lunch-bg: #fefce8;
+  --lunch-border: #fde047;
+  --lunch-text: #854d0e;
+  --today-tint: rgba(2, 132, 199, 0.06);
+  --bar-track-bg: #e2e8f0;
+  --bar-fill-idle: #cbd5e1;
 
   --bg-main: #f8fafc;
   --bg-sidebar: #ffffff;
   --bg-card: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-modal: #ffffff;
+  --bg-card-header: #f8fafc;
+  --bg-card-footer: #f8fafc;
   --bg-input: #f1f5f9;
-  
+
   --border-color: #e2e8f0;
   --border-focus: #38bdf8;
-  
+
   --text-main: #0f172a;
+  --text-secondary: #475569;
   --text-muted: #64748b;
   --text-light: #94a3b8;
-  
+
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
@@ -41,29 +83,23 @@
   --primary-hover: #0f766e;
   --primary-light: #ccfbf1;
   --primary-dark: #115e59;
-  
+
   --secondary: #0284c7;
   --secondary-light: #e0f2fe;
-  
-  --accent-green: #10b981;
-  --accent-green-light: #d1fae5;
-  --accent-amber: #f59e0b;
-  --accent-amber-light: #fef3c7;
-  --accent-red: #ef4444;
-  --accent-red-light: #fee2e2;
 
   --bg-main: #f5f9f8;
-  --bg-sidebar: #ffffff;
-  --bg-card: #ffffff;
+  --bg-card-header: #f5f9f8;
+  --bg-card-footer: #f5f9f8;
   --bg-input: #edf4f3;
-  
+
   --border-color: #dbe7e5;
   --border-focus: #2dd4bf;
-  
+
   --text-main: #0e2926;
+  --text-secondary: #375753;
   --text-muted: #537571;
   --text-light: #8ba7a4;
-  
+
   --shadow-sm: 0 1px 2px 0 rgba(13, 148, 136, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(13, 148, 136, 0.08), 0 2px 4px -1px rgba(13, 148, 136, 0.04);
   --shadow-lg: 0 10px 15px -3px rgba(13, 148, 136, 0.08), 0 4px 6px -2px rgba(13, 148, 136, 0.04);
@@ -75,29 +111,23 @@
   --primary-hover: #6d28d9;
   --primary-light: #ede9fe;
   --primary-dark: #5b21b6;
-  
+
   --secondary: #2563eb;
   --secondary-light: #dbeafe;
-  
-  --accent-green: #10b981;
-  --accent-green-light: #d1fae5;
-  --accent-amber: #f59e0b;
-  --accent-amber-light: #fef3c7;
-  --accent-red: #ef4444;
-  --accent-red-light: #fee2e2;
 
   --bg-main: #f9f8fc;
-  --bg-sidebar: #ffffff;
-  --bg-card: #ffffff;
+  --bg-card-header: #f9f8fc;
+  --bg-card-footer: #f9f8fc;
   --bg-input: #f3f0fa;
-  
+
   --border-color: #e6e2f2;
   --border-focus: #a78bfa;
-  
+
   --text-main: #1e1735;
+  --text-secondary: #4c426e;
   --text-muted: #675c87;
   --text-light: #9d94be;
-  
+
   --shadow-sm: 0 1px 2px 0 rgba(124, 58, 237, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(124, 58, 237, 0.08), 0 2px 4px -1px rgba(124, 58, 237, 0.04);
   --shadow-lg: 0 10px 15px -3px rgba(124, 58, 237, 0.08), 0 4px 6px -2px rgba(124, 58, 237, 0.04);
@@ -109,29 +139,23 @@
   --primary-hover: #c2410c;
   --primary-light: #ffedd5;
   --primary-dark: #9a3412;
-  
+
   --secondary: #d97706;
   --secondary-light: #fef3c7;
-  
-  --accent-green: #10b981;
-  --accent-green-light: #d1fae5;
-  --accent-amber: #f59e0b;
-  --accent-amber-light: #fef3c7;
-  --accent-red: #ef4444;
-  --accent-red-light: #fee2e2;
 
   --bg-main: #fcf9f6;
-  --bg-sidebar: #ffffff;
-  --bg-card: #ffffff;
+  --bg-card-header: #fcf9f6;
+  --bg-card-footer: #fcf9f6;
   --bg-input: #fbf1e8;
-  
+
   --border-color: #fae4d3;
   --border-focus: #fb923c;
-  
+
   --text-main: #2b170e;
+  --text-secondary: #5c4034;
   --text-muted: #7c5c4e;
   --text-light: #b0968b;
-  
+
   --shadow-sm: 0 1px 2px 0 rgba(234, 88, 12, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(234, 88, 12, 0.08), 0 2px 4px -1px rgba(234, 88, 12, 0.04);
   --shadow-lg: 0 10px 15px -3px rgba(234, 88, 12, 0.08), 0 4px 6px -2px rgba(234, 88, 12, 0.04);
@@ -139,96 +163,186 @@
 
 /* 5. 미드나잇 다크 (Midnight Dark - 고대비 야간 다크모드) */
 [data-theme="dark"] {
+  color-scheme: dark;
   --primary: #38bdf8;
   --primary-hover: #7dd3fc;
   --primary-light: #0c4a6e;
   --primary-dark: #0284c7;
-  
+
   --secondary: #2dd4bf;
   --secondary-light: #134e4a;
-  
+
   --accent-green: #34d399;
   --accent-green-light: #064e3b;
   --accent-amber: #fbbf24;
   --accent-amber-light: #78350f;
   --accent-red: #f87171;
   --accent-red-light: #7f1d1d;
+  --danger: #f87171;
+
+  --surface-on-primary: #0f172a;
+  --border-strong: #475569;
+
+  --status-success-bg: #064e3b;
+  --status-success-border: #059669;
+  --status-success-text: #a7f3d0;
+
+  --status-warning-bg: #451a03;
+  --status-warning-border: #b45309;
+  --status-warning-text: #fde68a;
+
+  --status-danger-bg: #450a0a;
+  --status-danger-border: #dc2626;
+  --status-danger-text: #fecaca;
+
+  --status-info-bg: #0c4a6e;
+  --status-info-border: #0284c7;
+  --status-info-text: #bae6fd;
+
+  --icon-blue-bg: #172554;
+  --icon-blue-fg: #60a5fa;
+  --icon-green-bg: #064e3b;
+  --icon-green-fg: #34d399;
+  --icon-orange-bg: #431407;
+  --icon-orange-fg: #fb923c;
+  --icon-purple-bg: #2e1065;
+  --icon-purple-fg: #a78bfa;
+
+  --lunch-bg: #422006;
+  --lunch-border: #854d0e;
+  --lunch-text: #fde68a;
+  --today-tint: rgba(56, 189, 248, 0.12);
+  --bar-track-bg: #334155;
+  --bar-fill-idle: #475569;
 
   --bg-main: #0b1120;
   --bg-sidebar: #0f172a;
   --bg-card: #1e293b;
-  --bg-input: #1e293b;
-  
+  --bg-panel: #1e293b;
+  --bg-modal: #1e293b;
+  --bg-card-header: #0f172a;
+  --bg-card-footer: #0f172a;
+  --bg-input: #0f172a;
+
   --border-color: #334155;
   --border-focus: #38bdf8;
-  
+
   --text-main: #f8fafc;
+  --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
   --text-light: #64748b;
-  
+
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
 }
 
-/* 다크 모드 특화 전역 오버라이드 */
+/* 다크 모드 특화 최소 오버라이드 (상태·배지·아이콘은 시맨틱 토큰으로 자동 전환) */
 [data-theme="dark"] .app-header {
-  background-color: #0f172a !important;
-  border-bottom-color: #1e293b !important;
+  background-color: #0f172a;
+  border-bottom-color: #1e293b;
 }
 
-[data-theme="dark"] .nav-tab-btn.active {
-  background-color: #1e293b !important;
-  color: #38bdf8 !important;
+[data-theme="dark"] .nav-tab-btn.active,
+[data-theme="dark"] .view-mode-btn.active,
+[data-theme="dark"] .pill-btn.active,
+[data-theme="dark"] .period-chip-btn.active,
+[data-theme="dark"] .restore-mode-btn.active {
+  background-color: #1e293b;
+  color: #38bdf8;
 }
 
 [data-theme="dark"] .btn-secondary {
-  background-color: #1e293b !important;
-  color: #f8fafc !important;
-  border-color: #334155 !important;
+  background-color: #1e293b;
+  color: #f8fafc;
+  border-color: #334155;
 }
 
 [data-theme="dark"] .btn-secondary:hover {
-  background-color: #334155 !important;
+  background-color: #334155;
 }
 
 [data-theme="dark"] .user-profile-badge {
-  background-color: #1e293b !important;
-  color: #94a3b8 !important;
+  background-color: #1e293b;
+  color: #94a3b8;
 }
 
 [data-theme="dark"] input,
 [data-theme="dark"] textarea,
 [data-theme="dark"] select {
-  background-color: #0f172a !important;
-  color: #f8fafc !important;
-  border-color: #334155 !important;
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #334155;
 }
 
-[data-theme="dark"] .schedule-card,
-[data-theme="dark"] .student-card,
-[data-theme="dark"] .diary-card,
-[data-theme="dark"] .setting-card,
-[data-theme="dark"] .table-container,
-[data-theme="dark"] .modal-container,
-[data-theme="dark"] .modal-content {
-  background-color: #1e293b !important;
-  border-color: #334155 !important;
-  color: #f8fafc !important;
+[data-theme="dark"] .weekly-matrix-table thead th,
+[data-theme="dark"] .time-slot-label {
+  background-color: var(--bg-sidebar);
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .matrix-slot-cell:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="dark"] .matrix-schedule-badge {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .badge-student-name {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .badge-time {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .status-badge.active,
+[data-theme="dark"] .term-chip.active,
+[data-theme="dark"] .status-pill.completed {
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .term-chip.paused {
+  background-color: var(--bg-input);
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .tag-btn-chip {
+  background-color: var(--bg-input);
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .feature-item-tip,
+[data-theme="dark"] .faq-badge.a {
+  background-color: #064e3b;
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .cmd-palette-item.active .cmd-palette-item-title,
+[data-theme="dark"] .cmd-palette-item.active .cmd-palette-current-badge {
+  color: #bae6fd;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.15s ease;
+  scrollbar-width: thin;
 }
 
 body {
-  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
+  font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
   background-color: var(--bg-main);
   color: var(--text-main);
   overflow: hidden;
+}
+
+.app-header,
+.nav-tab-btn,
+button {
   user-select: none;
 }
 
@@ -236,3 +350,21 @@ input, textarea, button, select {
   font-family: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+button:focus:not(:focus-visible),
+[tabindex]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

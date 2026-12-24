@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "desktop-chrome-capability",
+  "description": "Windows and macOS overlay titlebar permissions",
+  "windows": ["main"],
+  "platforms": ["windows", "macOS"],
+  "permissions": [
+    "decorum:allow-show-snap-overlay"
+  ]
+}
